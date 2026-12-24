@@ -1,4 +1,4 @@
-/* Radio Radar. ?s=<traccia> mostra una sola dataviz, senza parametro si apre l'app. */
+/* Radar Wrapped. ?s=<traccia> mostra una sola dataviz, senza parametro si apre l'app. */
 (function () {
   "use strict";
   var R = Radar, $ = function (q) { return document.querySelector(q); }, st, tones = null;
@@ -124,9 +124,9 @@
     d3.select("#st").append("div").attr("class", "riga").attr("id", "an").selectAll("button").data(["2024", "2025", "2026"]).join("button").text(String).on("click", function (e, d) { vai(d, true); }); vai("2024");
   }
 
-  var N0 = "Le classifiche contano solo gli ascolti su Spotify. Radio Radar è un'app inventata da QN e non è collegata a Spotify.";
+  var N0 = "Le classifiche contano solo gli ascolti su Spotify. Radar Wrapped è un progetto di QN e non è collegato a Spotify.";
   var TR = [
-    { id: "copertina", n: "Radio Radar 2026", h: "Il 2026 in cuffia", s: "Un anno di musica in sei tracce", f: copertina, ac: "#d7ff4f", p: ["#2b1a8f", "#7a5cff", "#ff5fa8", "#ffb14d", "#d7ff4f"], k: [[.02, .02, .3, 1], [.95, 1, .34, 1.05]], fo: "Spotify, All Music Italia, Rockol, TuttoTech, Rockit", no: N0 },
+    { id: "copertina", n: "Radar Wrapped 2026", h: "Il 2026 in cuffia", s: "Un anno di musica in sei tracce", f: copertina, ac: "#d7ff4f", p: ["#2b1a8f", "#7a5cff", "#ff5fa8", "#ffb14d", "#d7ff4f"], k: [[.02, .02, .3, 1], [.95, 1, .34, 1.05]], fo: "Spotify, All Music Italia, Rockol, TuttoTech, Rockit", no: N0 },
     { id: "giradischi", i: ["1983", "è l'anno della canzone più vecchia tra le dieci più ascoltate al mondo nel 2026"], n: "Il giradischi del tempo", h: "La metà delle canzoni più ascoltate ha almeno quattro anni", s: "La top 10 mondiale del 2026. Sposta la puntina verso il centro per tornare indietro", f: giradischi, ac: "#ffe14d", p: ["#5a0f3c", "#e0245e", "#ff8a3d", "#ffe14d", "#fff6c9"], k: [[1, 0, .26, 1], [.05, 1.02, .32, 1.05]], fo: "Spotify, Jenesaispop, International Business Times, Mental Floss, Real Sound", no: N0 + " Gli anni di uscita non fanno parte della classifica e sono stati aggiunti da Radar." },
     { id: "radio", i: ["21", "sono i Paesi in cui Bad Bunny è l'artista più ascoltato. In Italia è decimo"], n: "La radio del mondo", h: "Come cambia la musica, Paese per Paese", s: "L'artista e la canzone più ascoltati nel 2026. Tocca una stazione", f: radio, ac: "#4de8e0", p: ["#0f2a7a", "#3f6bff", "#4de8e0", "#b9ffe9", "#ff5fa8"], k: [[0, 0, .28, .95], [.98, 1.02, .34, 1.05]], fo: "Spotify, All Music Italia, Jenesaispop, The Media Leader, Wiseband, BellaNaija, dpa, Forbes España", no: N0 + " I suoni sono generati e non riproducono canzoni." },
     { id: "mixer", i: ["99 miliardi", "di ascolti in streaming in Italia nel 2025. Non erano mai stati così tanti"], n: "Il mixer", h: "Meno novità, più canzoni di ieri", s: "Quote degli ascolti in streaming in Italia nel 2025", f: mixer, ac: "#ff8fc4", p: ["#2b1a8f", "#8d6bff", "#ff8fc4", "#ffd9ec", "#4de8e0"], k: [[.98, .02, .28, 1], [.1, 1.02, .34, 1.05]], fo: "Report Fimi 2026, dati NielsenIQ", no: "Le etichette indicano il decennio di uscita. Altri raccoglie il resto. Il dato riguarda tutto lo streaming in Italia, non solo Spotify." },
