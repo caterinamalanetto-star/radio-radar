@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Radio Radar 2026</title>
+<meta name="claude:search" content="Dataviz interattiva di QN in forma di finta app musicale: sei tracce sugli ascolti del 2026. Si sposta la puntina di un giradischi, si cambia stazione a una radio, si muove un mixer, si tocca un muro di poster e un palco. Curve di livello colorate su nero.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/radar.css">
+<link rel="stylesheet" href="radio.css">
+</head>
+<body>
+<main class="radar">
+  <canvas id="terra" aria-hidden="true"></canvas>
+  <header><div class="marca"><svg viewBox="-11 -11 22 22" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><circle r="9.500"/><circle r="5.500"/></g><circle r="2" fill="#fff"/><path d="M0 0L7-7" stroke="#fff" stroke-width="2"/></svg>Radio Radar</div></header>
+  <div id="pr" aria-hidden="true"></div>
+  <section id="s">
+    <h1 tabindex="-1" style="outline:none"></h1><p class="sub"></p>
+    <div id="st"></div>
+    <div class="box" id="bx" aria-live="polite"></div>
+    <details><summary>Come leggere i dati</summary><p id="no"></p></details>
+  </section>
+  <nav id="pl" aria-label="Tracce"><button id="pi" aria-label="Traccia precedente">◀</button><div id="pn"></div><button id="av" class="ok">▶</button></nav>
+  <footer><span id="fo"></span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="assets/radar.js"></script>
+<script src="radio.js"></script>
+</body>
+</html>
