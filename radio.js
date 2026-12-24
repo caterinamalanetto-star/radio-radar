@@ -44,8 +44,8 @@
 
   // ---------- 0. copertina e quiz ----------
   var QUIZ = [
-    ["Chi è l'italiano più ascoltato all'estero?", ["Geolier", "Måneskin", "Laura Pausini"], 1, "I Måneskin sono primi fuori dall'Italia anche nel 2026, come nei quattro anni precedenti. Geolier, numero uno in casa, non è tra i primi dieci."],
-    ["Quale compositore è tra i dieci italiani più ascoltati all'estero?", ["Rossini", "Paganini", "Vivaldi"], 2, "Antonio Vivaldi è decimo, dietro Gigi D'Agostino."],
+    ["Chi è l'italiano più ascoltato all'estero?", ["Geolier", "Måneskin", "Laura Pausini"], 1, "Negli altri Paesi gli italiani più ascoltati sono i Måneskin, per il quinto anno di fila. Geolier è il più ascoltato in Italia, ma all'estero non è tra i primi dieci italiani."],
+    ["Quale compositore è tra i dieci italiani più ascoltati all'estero?", ["Rossini", "Paganini", "Vivaldi"], 2, "Antonio Vivaldi è il decimo italiano più ascoltato all'estero, subito dopo Gigi D'Agostino."],
     ["Chi è l'artista donna più ascoltata in Italia?", ["ANNA", "Annalisa", "Taylor Swift"], 0, "ANNA è prima per il quarto anno di fila. Nella classifica generale del 2026, però, tra i primi dieci non c'è nessuna donna."]];
   function copertina(b) {
     var q = -1, punti = 0;
@@ -167,7 +167,7 @@
   // ---------- 6. riepilogo ----------
   function riepilogo() {
     var ar = D.italia[3].Artisti.split("|").slice(0, 5), ca = D["canzoni-italia"]; d3.select("#st").append("div").attr("class", "card").html('<div class="onde"></div><strong>Italia<br>2026</strong><div class="due"><div><span>Artisti più ascoltati</span><ol>' + ar.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ol></div><div><span>Canzoni più ascoltate</span><ol>" + ca.map(function (c) { return "<li>" + esc(c.Canzone) + '</li>'; }).join("") + '</ol></div></div><p>Radio Radar, QN Quotidiano Nazionale</p>');
-    box('<b class="g">Salva la card per le storie</b><p>La prima donna è ANNA, fuori dai primi dieci artisti.</p><div class="riga"><button class="ok" id="sa">Salva l\'immagine</button></div>');
+    box('<b class="g">Salva la card per le storie</b><p>La donna più ascoltata è ANNA, che però non è tra i primi dieci artisti.</p><div class="riga"><button class="ok" id="sa">Salva l\'immagine</button></div>');
     var file = null, ok = storia(ar, ca).then(function (b) { file = new File([b], "radio-radar-italia-2026.png", { type: "image/png" }); return file; });
     $("#sa").onclick = function () {
       var u = this; if (!file) { ok.then(function () { if (u.isConnected) u.click(); }); return; }
