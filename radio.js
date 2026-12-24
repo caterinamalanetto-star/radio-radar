@@ -1,8 +1,8 @@
-/* Radar Wrapped. ?s=<traccia> mostra una sola dataviz, senza parametro si apre l'app. */
+/* Radio Radar. ?s=<traccia> mostra una sola dataviz, senza parametro si apre l'app. */
 (function () {
   "use strict";
   var R = Radar, $ = function (q) { return document.querySelector(q); }, st;
-  var CSV = ["canzoni", "paesi", "decenni", "italia", "latini", "canzoni-italia"], D = {};
+  var CSV = ["canzoni", "paesi", "decenni", "italia", "latini", "canzoni-italia", "foto"], D = {};
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   function box(h, an) { var b = $("#bx"); b.innerHTML = h; b.classList.remove("go"); if (an) { void b.offsetWidth; b.classList.add("go"); } R.scheduleHeight(); }
   function tap(sel, fn) { sel.classed("t", true).attr("tabindex", 0).attr("role", "button").on("click", fn).on("keydown", function (e, d) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn.call(this, e, d); } }); }
@@ -31,6 +31,10 @@
     var h = d3.select("#st").append("div").attr("class", "pil"), b = h.selectAll("button").data(voci).join("button").text(String).on("click", function (e, d) { fn(voci.indexOf(d), true); });
     return function (i) { b.attr("aria-pressed", function (d, k) { return k === i; }); var n = b.nodes()[i], p = h.node(); p.scrollTo({ left: n.offsetLeft - p.clientWidth / 2 + n.offsetWidth / 2, behavior: R.reduced ? "auto" : "smooth" }); };
   }
+  // foto e crediti stanno in data/foto.csv
+  function foto(n) { return D.foto.find(function (f) { return f.Artista === n; }); }
+  function tondo(n) { var f = foto(n); return f ? '<img class="tondo" src="foto/' + esc(f.File) + '" alt="' + esc(n) + '" title="' + esc(f.Credito ? "Foto: " + f.Credito : n) + '">' : ""; }
+  function crediti() { var c = D.foto.map(function (f) { return f.Credito; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }); return c.length ? " Foto: " + c.join(", ") + "." : ""; }
   // player ufficiale di Spotify: si carica solo quando il lettore preme Ascolta
   var player = { id: null, on: false, t: 0 };
   function mostra() { var h = $("#sp"), u = "https://open.spotify.com/embed/track/" + player.id + "?theme=0"; if (h.dataset.id === player.id) return; h.dataset.id = player.id; h.innerHTML = '<iframe src="' + u + '" width="100%" height="80" frameborder="0" title="Player di Spotify" allow="autoplay; encrypted-media; clipboard-write"></iframe>'; R.scheduleHeight(); }
@@ -77,7 +81,7 @@
     function vai(i, an) {
       var d = C[i], t = tip(d.y), A = Math.atan2(t[1] - cy, t[0] - cx) * 180 / Math.PI, r1 = A - ang[i], y0 = cur == null ? 2026 : C[cur].y, r0 = rot; while (r1 < r0) r1 += 360; cur = i; rot = r1; $("#rg").value = i; $("#rg").setAttribute("aria-valuetext", d.y + ", " + d.c); pt.select(".o").style("fill", function (x) { return x === d ? "#fff" : "var(--ac)"; });
       rg.attr("class", null); if (an) { void rg.node().getBoundingClientRect(); rg.attr("class", "raggi"); } if (an && !R.reduced) s.transition().duration(1100).ease(d3.easeCubicInOut).tween("p", function () { return function (q) { posa(y0 + (d.y - y0) * q, r0 + (r1 - r0) * q); }; }); else posa(d.y, r1);
-      brano(d.sp); box('<b class="g">' + esc(d.c) + "</b><p>" + esc(d.a) + ", " + d.y + ". <strong>N. " + d.p + " nel mondo nel 2026.</strong></p><p>" + esc(d.t) + "</p>", an);
+      brano(d.sp); box(tondo(d.a) + '<b class="g">' + esc(d.c) + "</b><p>" + esc(d.a) + ", " + d.y + ". <strong>N. " + d.p + " nel mondo nel 2026.</strong></p><p>" + esc(d.t) + "</p>", an);
     }
     d3.select("#st").append("button").attr("id", "asc").attr("aria-pressed", "false").text("♪ Ascolta").on("click", ascolta); var x = d3.select("#st").append("div"); x.html('<input type="range" id="rg" min="0" max="9" step="1" aria-label="Sposta la puntina"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-top:-6px"><span>2026</span><span>Sposta la puntina</span><span>1983</span></div>'); $("#rg").oninput = function () { vai(+this.value, true); }; vai(5);
   }
@@ -96,7 +100,7 @@
     var seg = pillole(S.map(function (d) { return d.Paese; }), vai);
     function vai(k, an) { cur = k; var d = S[k]; seg(k); if (gira) { gira.stop(); gira = null; } pa.style("fill", function (z) { return !k || z.properties.n === d.Paese ? "#fff" : "#4de8e0"; }).style("opacity", function (z) { return !k || z.properties.n === d.Paese ? 1 : .55; }); pt.select(".q").attr("r", function (z) { return z === d ? 9 : 6; }).style("fill", function (z) { return z === d ? "#ff5fa8" : "#fff"; });
       if (k) { var a = pr.rotate(), v = DOVE[d.Paese], ip = d3.geoInterpolate([-a[0], -a[1]], [v[0], v[1] * .8]); if (an && !R.reduced) s.transition().duration(1100).ease(d3.easeCubicInOut).tween("g", function () { return function (t) { var q = ip(t); pr.rotate([-q[0], -q[1]]); posa(); }; }); else { pr.rotate([-v[0], -v[1] * .8]); posa(); } } else { posa(); spin(); }
-      brano(d.Spotify); box('<div class="due"><div><span>Artista</span><b class="g">' + esc(d.Artista) + '</b></div><div><span>Canzone</span><b class="g">' + esc(d.Canzone) + "</b><small>" + esc(d.Interprete) + "</small></div></div><p>" + esc(d.Testo) + "</p>", an); }
+      brano(d.Spotify); box('<div class="due"><div>' + tondo(d.Artista) + '<span>Artista</span><b class="g">' + esc(d.Artista) + '</b></div><div><span>Canzone</span><b class="g">' + esc(d.Canzone) + "</b><small>" + esc(d.Interprete) + "</small></div></div><p>" + esc(d.Testo) + "</p>", an); }
     d3.select("#st").append("div").attr("class", "riga").html('<button id="asc" aria-pressed="false">♪ Ascolta la canzone</button>'); $("#asc").onclick = ascolta; vai(0);
   }
 
@@ -117,7 +121,7 @@
     function pacco() { mi.style("visibility", "hidden"); sc.html('<button class="pacco" aria-label="Apri il pacchetto del ' + a.y + '">' + arte("Geolier") + '<span class="strappo"></span><b>10 artisti</b><strong>' + a.y + "</strong><em>Tocca per aprire</em></button>"); sc.select("button").on("click", function () { aperto = true; this.classList.add("rotto"); setTimeout(function () { mostraCarta(true); }, R.reduced ? 0 : 650); }); box('<b class="g">Chi c\'è nel pacchetto?</b><p>Dentro ci sono i dieci artisti più ascoltati in Italia, una carta per ognuno.</p>'); }
     function storia(n) { return A.map(function (z) { var k = z.l.indexOf(n); return "<div><span>" + z.y + "</span><b>" + (k < 0 ? "Fuori" : "N. " + (k + 1)) + "</b></div>"; }).join(""); }
     function mostraCarta(an) { var n = a.l[i], g = n === a.no, tot = a.l.filter(function (z) { return z !== a.no; }).length; mi.style("visibility", null);
-      sc.html('<button class="gi" aria-label="Carta precedente">◀</button><div class="mazzo"><button class="carta' + (g ? " gr" : "") + (an ? " entra" : "") + '" aria-label="' + esc(n) + ', numero ' + (i + 1) + '. Gira la carta"><span class="fr">' + arte(n, g) + "<i>" + (i + 1) + '</i><span class="pie"><b' + (n.length > 14 ? ' class="lu"' : "") + ">" + esc(n) + "</b><small>" + (g ? "Non fa rap" : "Rap") + '</small></span></span><span class="re"><b>' + esc(n) + "</b>" + storia(n) + '</span></button></div><button class="gi" aria-label="Carta successiva">▶</button>');
+      var im = foto(n); sc.html('<button class="gi" aria-label="Carta precedente">◀</button><div class="mazzo"><button class="carta' + (g ? " gr" : "") + (an ? " entra" : "") + '" aria-label="' + esc(n) + ', numero ' + (i + 1) + '. Gira la carta"><span class="fr">' + (im ? '<img src="foto/' + esc(im.File) + '" alt="">' : arte(n, g)) + "<i>" + (i + 1) + '</i><span class="pie"><b' + (n.length > 14 ? ' class="lu"' : "") + ">" + esc(n) + "</b><small>" + (g ? "Non fa rap" : "Rap") + '</small></span></span><span class="re"><b>' + esc(n) + "</b>" + storia(n) + (im && im.Credito ? '<small>Foto: ' + esc(im.Credito) + '</small>' : '') + '</span></button></div><button class="gi" aria-label="Carta successiva">▶</button>');
       sc.select(".carta").on("click", function () { this.classList.toggle("girata"); }); var f = sc.selectAll(".gi").nodes(); f[0].onclick = function () { i = (i + 1) % 10; mostraCarta(true); }; f[1].onclick = function () { i = (i + 9) % 10; mostraCarta(true); };
       mi.selectAll("button").data(d3.range(9, -1, -1)).join("button").attr("aria-label", function (k) { return "Numero " + (k + 1) + ", " + a.l[k]; }).attr("aria-pressed", function (k) { return k === i; }).classed("gr", function (k) { return a.l[k] === a.no; }).text(function (k) { return k + 1; }).on("click", function (e, k) { i = k; mostraCarta(true); });
       box('<b class="g">' + tot + " su 10 fanno rap</b><p>" + (a.no ? "Nel " + a.y + " la carta grigia è " + (a.no === "Pinguini Tattici Nucleari" ? "dei " : "di ") + a.no + "." : "Nel " + a.y + " non c'è nessuna carta grigia.") + " Tocca una carta per girarla.</p>", false); }
@@ -141,13 +145,13 @@
 
   // ---------- 6. riepilogo ----------
   function riepilogo() {
-    var ar = D.italia[3].Artisti.split("|").slice(0, 5), ca = D["canzoni-italia"]; d3.select("#st").append("div").attr("class", "card").html('<div class="onde"></div><strong>Italia<br>2026</strong><div class="due"><div><span>Artisti più ascoltati</span><ol>' + ar.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ol></div><div><span>Canzoni più ascoltate</span><ol>" + ca.map(function (c) { return "<li>" + esc(c.Canzone) + '</li>'; }).join("") + '</ol></div></div><p>Radar Wrapped, QN Quotidiano Nazionale</p>');
+    var ar = D.italia[3].Artisti.split("|").slice(0, 5), ca = D["canzoni-italia"]; d3.select("#st").append("div").attr("class", "card").html('<div class="onde"></div><strong>Italia<br>2026</strong><div class="due"><div><span>Artisti più ascoltati</span><ol>' + ar.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ol></div><div><span>Canzoni più ascoltate</span><ol>" + ca.map(function (c) { return "<li>" + esc(c.Canzone) + '</li>'; }).join("") + '</ol></div></div><p>Radio Radar, QN Quotidiano Nazionale</p>');
     box('<b class="g">Fai uno screenshot e condividila</b><p>La prima donna è ANNA, fuori dai primi dieci artisti.</p>');
   }
 
-  var N0 = "Le classifiche contano solo gli ascolti su Spotify. Radar Wrapped è un progetto di QN e non è collegato a Spotify.";
+  var N0 = "Le classifiche contano solo gli ascolti su Spotify. Radio Radar è un'app inventata da QN e non è collegata a Spotify.";
   var TR = [
-    { id: "copertina", n: "Radar Wrapped 2026", h: "Il 2026 in cuffia", s: "Un anno di musica in sette tracce", f: copertina, ac: "#d7ff4f", p: ["#2b1a8f", "#7a5cff", "#ff5fa8", "#ffb14d", "#d7ff4f"], k: [[.02, .02, .3, 1], [.95, 1, .34, 1.05]], fo: "Spotify, All Music Italia, Rockol, TuttoTech, Rockit", no: N0 },
+    { id: "copertina", n: "Radio Radar 2026", h: "Il 2026 in cuffia", s: "Un anno di musica in sette tracce", f: copertina, ac: "#d7ff4f", p: ["#2b1a8f", "#7a5cff", "#ff5fa8", "#ffb14d", "#d7ff4f"], k: [[.02, .02, .3, 1], [.95, 1, .34, 1.05]], fo: "Spotify, All Music Italia, Rockol, TuttoTech, Rockit", no: N0 },
     { id: "giradischi", i: ["1983", "è l'anno della canzone più vecchia tra le dieci più ascoltate al mondo nel 2026"], n: "Il giradischi del tempo", h: "La metà delle canzoni più ascoltate ha almeno quattro anni", s: "La top 10 mondiale del 2026. Sposta la puntina verso il centro per tornare indietro", f: giradischi, ac: "#ffe14d", p: ["#5a0f3c", "#e0245e", "#ff8a3d", "#ffe14d", "#fff6c9"], k: [[1, 0, .26, 1], [.05, 1.02, .32, 1.05]], fo: "Spotify, Jenesaispop, International Business Times, Mental Floss, Real Sound", no: N0 + " Le canzoni si ascoltano dal player ufficiale di Spotify, che può usare cookie. Gli anni di uscita non fanno parte della classifica e sono stati aggiunti da Radar." },
     { id: "radio", i: ["21", "sono i Paesi in cui Bad Bunny è l'artista più ascoltato. In Italia è decimo"], n: "Il giro del mondo", h: "Come cambia la musica, Paese per Paese", s: "L'artista e la canzone più ascoltati nel 2026. Scegli un Paese o gira il globo", f: globo, ac: "#4de8e0", p: ["#0f2a7a", "#3f6bff", "#4de8e0", "#b9ffe9", "#ff5fa8"], k: [[0, 0, .28, .95], [.98, 1.02, .34, 1.05]], fo: "Spotify, All Music Italia, Jenesaispop, The Media Leader, Wiseband, BellaNaija, dpa, Forbes España", no: N0 + " Le canzoni si ascoltano dal player ufficiale di Spotify, che può usare cookie." },
     { id: "mixer", i: ["99 miliardi", "di ascolti in streaming in Italia nel 2025. Non erano mai stati così tanti"], n: "Di che anni è la musica", h: "Meno novità, più canzoni di ieri", s: "Quote degli ascolti in streaming in Italia nel 2025", f: mixer, ac: "#ff8fc4", p: ["#2b1a8f", "#8d6bff", "#ff8fc4", "#ffd9ec", "#4de8e0"], k: [[.98, .02, .28, 1], [.1, 1.02, .34, 1.05]], fo: "Report Fimi 2026, dati NielsenIQ", no: "I decenni sono quelli di uscita delle canzoni. Altri raccoglie il resto. Il dato riguarda tutto lo streaming in Italia, non solo Spotify." },
@@ -164,7 +168,7 @@
   Promise.all(CSV.map(function (n) { return R.loadCSV("data/" + n + ".csv"); }).concat(fetch("data/mondo.json").then(function (x) { return x.json(); }))).then(function (r) { D.mondo = r[CSV.length];
     CSV.forEach(function (n, i) { D[n] = r[i]; }); var solo = new URLSearchParams(location.search).get("s"), ix = TR.findIndex(function (t) { return t.id === solo; }), app = ix < 0; if (app) ix = 0;
     function apri(i, fuoco) {
-      ix = i; spegni(); $("#st").innerHTML = ""; var t = TR[i]; st = $("#s").clientWidth - 36; $(".radar").style.setProperty("--ac", t.ac); terra(t.p, t.k); $("#s h1").textContent = t.h; $("#s .sub").textContent = t.s; $("#no").textContent = t.no; $("#fo").textContent = "Fonte: " + t.fo; t.f(app);
+      ix = i; spegni(); $("#st").innerHTML = ""; var t = TR[i]; st = $("#s").clientWidth - 36; $(".radar").style.setProperty("--ac", t.ac); terra(t.p, t.k); $("#s h1").textContent = t.h; $("#s .sub").textContent = t.s; $("#no").textContent = t.no + crediti(); $("#fo").textContent = "Fonte: " + t.fo; t.f(app);
       $("#pl").hidden = $("#pr").hidden = !app; $("#pl").style.display = $("#pr").style.display = app ? "" : "none"; $("#pn").textContent = t.n; $("#pi").disabled = !i; $("#pi").style.opacity = i ? 1 : .3; $("#av").textContent = i < TR.length - 1 ? "▶" : "↺"; $("#av").setAttribute("aria-label", i < TR.length - 1 ? "Traccia successiva" : "Ricomincia"); d3.select("#pr").selectAll("i").data(TR).join("i").attr("class", function (d, k) { return k <= i ? "on" : null; }); if (fuoco) $("#s h1").focus({ preventScroll: true }); if (app && fuoco) apertura(t); else if ($("#in")) $("#in").remove(); R.scheduleHeight();
     }
     $("#pi").onclick = function () { if (ix) apri(ix - 1, true); }; $("#av").onclick = function () { apri((ix + 1) % TR.length, true); }; var w0 = $("#s").clientWidth, tt; addEventListener("resize", function () { clearTimeout(tt); tt = setTimeout(function () { var w = $("#s").clientWidth; if ((w < 556) !== (w0 < 556)) apri(ix); w0 = w; }, 150); }); apri(ix);
