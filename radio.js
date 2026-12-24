@@ -44,7 +44,7 @@
 
   // ---------- 0. copertina e quiz ----------
   var QUIZ = [
-    ["Chi è l'italiano più ascoltato all'estero?", ["Geolier", "Måneskin", "Laura Pausini"], 1, "I Måneskin sono primi fuori dall'Italia anche nel 2026, come nei tre anni precedenti. Geolier, numero uno in casa, non è tra i primi dieci."],
+    ["Chi è l'italiano più ascoltato all'estero?", ["Geolier", "Måneskin", "Laura Pausini"], 1, "I Måneskin sono primi fuori dall'Italia anche nel 2026, come nei quattro anni precedenti. Geolier, numero uno in casa, non è tra i primi dieci."],
     ["Quale compositore è tra i dieci italiani più ascoltati all'estero?", ["Rossini", "Paganini", "Vivaldi"], 2, "Antonio Vivaldi è decimo, dietro Gigi D'Agostino."],
     ["Chi è l'artista donna più ascoltata in Italia?", ["ANNA", "Annalisa", "Taylor Swift"], 0, "ANNA è prima per il quarto anno di fila. Nella classifica generale del 2026, però, tra i primi dieci non c'è nessuna donna."]];
   function copertina(b) {
